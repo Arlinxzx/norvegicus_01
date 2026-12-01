@@ -12,7 +12,7 @@
   const products = [
   {
     id: "NVG-01",
-    name: "Choker de Espinhos Brutos",
+    name: "Me come Rici",
     category: "pescoco",
     categoryLabel: "Pescoço",
     price: 68.00,
