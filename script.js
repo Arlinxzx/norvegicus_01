@@ -196,30 +196,69 @@
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
 
   /* ---------- Catálogo ---------- */
-  function renderProducts(filter = "todos") {
-    const list = filter === "todos" ? products : products.filter((p) => p.category === filter);
-    grid.innerHTML = list.map((p, i) => `
-      <article class="card${FEATURED.includes(p.id) ? " featured" : ""}" data-id="${p.id}" style="animation-delay:${i * 70}ms"
-               tabindex="0" role="button" aria-label="Ver detalhes: ${p.name}">
-        <div class="art">
-          <span class="badge">${p.badge}</span><span class="pid">${p.id}</span>
-          ${p.svg}
-          <span class="soon">[ FOTO REAL EM BREVE ]</span>
+  
+function productArtwork(p) {
+  const index = products.indexOf(p) + 1;
+
+  return `
+    <img
+      class="product-photo"
+      src="assets/produtos/acessorio ${index}.png"
+      alt="${p.name}"
+      loading="lazy"
+      onerror="this.hidden=true; this.nextElementSibling.hidden=false"
+    >
+    <div class="product-placeholder" hidden>
+      ${p.svg}
+    </div>
+  `;
+}
+/*--------catalogo------*/
+   
+function renderProducts(filter = "todos") {
+  const list = filter === "todos"
+    ? products
+    : products.filter((p) => p.category === filter);
+
+  grid.innerHTML = list.map((p, i) => `
+    <article class="card${FEATURED.includes(p.id) ? " featured" : ""}"
+      data-id="${p.id}"
+      style="animation-delay:${i * 70}ms"
+      tabindex="0"
+      role="button"
+      aria-label="Ver detalhes: ${p.name}">
+
+      <div class="art">
+        <span class="badge">${p.badge}</span>
+        <span class="pid">${p.id}</span>
+
+        ${productArtwork(p)}
+      </div>
+
+      <div class="card-body">
+        <span class="cat">${p.categoryLabel}</span>
+        <h3>${p.name}</h3>
+        <p>${p.description}</p>
+      </div>
+
+      <div class="card-foot">
+        <span class="card-price">${formatBRL(p.price)}</span>
+        <div class="card-btns">
+          <button type="button" class="btn btn-sm" data-act="details">
+            Detalhes
+          </button>
+          <button type="button" class="btn btn-sm btn-solid"
+            data-add="${p.id}"
+            aria-label="Adicionar ${p.name} ao carrinho">
+            + Carrinho
+          </button>
         </div>
-        <div class="card-body">
-          <span class="cat">${p.categoryLabel}</span>
-          <h3>${p.name}</h3>
-          <p>${p.description}</p>
-        </div>
-        <div class="card-foot">
-          <span class="card-price">${formatBRL(p.price)}</span>
-          <div class="card-btns">
-            <button type="button" class="btn btn-sm" data-act="details">Detalhes</button>
-            <button type="button" class="btn btn-sm btn-solid" data-add="${p.id}" aria-label="Adicionar ${p.name} ao carrinho">+ Carrinho</button>
-          </div>
-        </div>
-      </article>`).join("");
-  }
+      </div>
+    </article>
+  `).join("");
+}
+
+    
 
   grid.addEventListener("click", (e) => {
     const add = e.target.closest("[data-add]");
