@@ -389,3 +389,9 @@ linear-gradient(var(--accent),var(--accent)) 38% 0/5px 60% no-repeat,linear-grad
  .js .write:not(.in),.js .slap:not(.in){clip-path:none;opacity:1}
  .js .spray:not(.in){--m:140%}
 }
+
+/* CORREÇÃO DA FAIXA TRIANGULAR */
+.catalog > .wrap {
+  position: relative;
+  z-index: 3;
+}
