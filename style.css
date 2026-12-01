@@ -390,8 +390,25 @@ linear-gradient(var(--accent),var(--accent)) 38% 0/5px 60% no-repeat,linear-grad
  .js .spray:not(.in){--m:140%}
 }
 
-/* CORREÇÃO DA FAIXA TRIANGULAR */
+
+/* CORREÇÃO DA SOBREPOSIÇÃO DO CATÁLOGO */
+.catalog {
+  isolation: isolate;
+}
+
 .catalog > .wrap {
   position: relative;
   z-index: 3;
+}
+
+.catalog .cat-head,
+.catalog .filters {
+  position: relative;
+  z-index: 4;
+}
+
+.catalog .filters .pill {
+  position: relative;
+  z-index: 5;
+  transform: none;
 }
