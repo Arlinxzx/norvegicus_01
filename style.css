@@ -397,3 +397,41 @@ h1{font-family:var(--display);font-weight:400;line-height:.82;text-transform:upp
   }
 }
 
+
+
+/* FOTOGRAFIAS DOS PRODUTOS */
+
+.product-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 16px;
+  z-index: 1;
+}
+
+.product-placeholder {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+}
+
+.product-placeholder:not([hidden]) {
+  display: grid;
+}
+
+.product-placeholder svg {
+  width: 58%;
+  height: 58%;
+  max-width: 220px;
+  max-height: 220px;
+}
+
+#modalArtwork {
+  position: relative;
+}
+
+
