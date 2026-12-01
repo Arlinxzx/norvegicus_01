@@ -283,7 +283,7 @@ function renderProducts(filter = "todos") {
   function openModal(p, trigger) {
     if (!p) return;
     current = p; lastFocus = trigger || document.activeElement;
-    $("#modalArtwork").innerHTML = p.svg;
+    $("#modalArtwork").innerHTML = productArtwork(p);
     $("#modalCode").textContent = p.id;
     $("#modalCategory").textContent = p.categoryLabel;
     $("#modalTitle").textContent = p.name;
