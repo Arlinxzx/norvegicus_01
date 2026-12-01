@@ -181,6 +181,29 @@
   }
 ];
 
+  /* Fotos reais: arquivo de cada produto, ligado ao CÓDIGO (não à posição na lista).
+     Para renomear/trocar uma foto, edite apenas esta linha. Sem a foto, aparece a ilustração SVG. */
+  const PHOTO_DIR = "assets/produtos/";
+  const PHOTOS = {
+    "NVG-01": "acessorio 1.png", "NVG-02": "acessorio 2.png", "NVG-03": "acessorio 3.png",
+    "NVG-04": "acessorio 4.png", "NVG-05": "acessorio 5.png", "NVG-06": "acessorio 6.png"
+  };
+  const photoSrc = (p) => PHOTOS[p.id] ? encodeURI(PHOTO_DIR + PHOTOS[p.id]) : "";
+  // Foto do produto + ilustração de reserva (mostrada se a foto não existir ou falhar)
+  function artwork(p) {
+    const src = photoSrc(p);
+    return (src ? `<img class="product-photo" src="${src}" alt="${p.name}" loading="lazy" decoding="async">` : "") +
+      `<div class="product-placeholder"${src ? " hidden" : ""}>${p.svg}<span class="soon">[ FOTO REAL EM BREVE ]</span></div>`;
+  }
+  // 'error' não propaga: captura na fase de captura para trocar a foto quebrada pela ilustração
+  document.addEventListener("error", (e) => {
+    const img = e.target;
+    if (img && img.matches && img.matches("img.product-photo")) {
+      img.hidden = true;
+      const ph = img.nextElementSibling; if (ph) ph.hidden = false;
+    }
+  }, true);
+
   // Produtos em destaque (usam os selos já existentes no catálogo)
   const FEATURED = ["NVG-01"];
 
@@ -196,69 +219,29 @@
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
 
   /* ---------- Catálogo ---------- */
-  
-function productArtwork(p) {
-  const index = products.indexOf(p) + 1;
-
-  return `
-    <img
-      class="product-photo"
-      src="assets/produtos/acessorio ${index}.png"
-      alt="${p.name}"
-      loading="lazy"
-      onerror="this.hidden=true; this.nextElementSibling.hidden=false"
-    >
-    <div class="product-placeholder" hidden>
-      ${p.svg}
-    </div>
-  `;
-}
-/*--------catalogo------*/
-   
-function renderProducts(filter = "todos") {
-  const list = filter === "todos"
-    ? products
-    : products.filter((p) => p.category === filter);
-
-  grid.innerHTML = list.map((p, i) => `
-    <article class="card${FEATURED.includes(p.id) ? " featured" : ""}"
-      data-id="${p.id}"
-      style="animation-delay:${i * 70}ms"
-      tabindex="0"
-      role="button"
-      aria-label="Ver detalhes: ${p.name}">
-
-      <div class="art">
-        <span class="badge">${p.badge}</span>
-        <span class="pid">${p.id}</span>
-
-        ${productArtwork(p)}
-      </div>
-
-      <div class="card-body">
-        <span class="cat">${p.categoryLabel}</span>
-        <h3>${p.name}</h3>
-        <p>${p.description}</p>
-      </div>
-
-      <div class="card-foot">
-        <span class="card-price">${formatBRL(p.price)}</span>
-        <div class="card-btns">
-          <button type="button" class="btn btn-sm" data-act="details">
-            Detalhes
-          </button>
-          <button type="button" class="btn btn-sm btn-solid"
-            data-add="${p.id}"
-            aria-label="Adicionar ${p.name} ao carrinho">
-            + Carrinho
-          </button>
+  function renderProducts(filter = "todos") {
+    const list = filter === "todos" ? products : products.filter((p) => p.category === filter);
+    grid.innerHTML = list.map((p, i) => `
+      <article class="card${FEATURED.includes(p.id) ? " featured" : ""}" data-id="${p.id}" style="animation-delay:${i * 70}ms"
+               tabindex="0" role="button" aria-label="Ver detalhes: ${p.name}">
+        <div class="art">
+          <span class="badge">${p.badge}</span><span class="pid">${p.id}</span>
+          ${artwork(p)}
         </div>
-      </div>
-    </article>
-  `).join("");
-}
-
-    
+        <div class="card-body">
+          <div class="crow"><span class="cat">${p.categoryLabel}</span><svg class="ctag" viewBox="0 0 100 100" aria-hidden="true" style="--tr:${[-8, 10, -16][i % 3]}deg"><use href="#${["crown", "cross", "spiral"][i % 3]}"/></svg></div>
+          <h3>${p.name}</h3>
+          <p>${p.description}</p>
+        </div>
+        <div class="card-foot">
+          <span class="card-price">${formatBRL(p.price)}</span>
+          <div class="card-btns">
+            <button type="button" class="btn btn-sm" data-act="details">Detalhes</button>
+            <button type="button" class="btn btn-sm btn-solid" data-add="${p.id}" aria-label="Adicionar ${p.name} ao carrinho">+ Carrinho</button>
+          </div>
+        </div>
+      </article>`).join("");
+  }
 
   grid.addEventListener("click", (e) => {
     const add = e.target.closest("[data-add]");
@@ -283,7 +266,7 @@ function renderProducts(filter = "todos") {
   function openModal(p, trigger) {
     if (!p) return;
     current = p; lastFocus = trigger || document.activeElement;
-    $("#modalArtwork").innerHTML = productArtwork(p);
+    $("#modalArtwork").innerHTML = artwork(p);
     $("#modalCode").textContent = p.id;
     $("#modalCategory").textContent = p.categoryLabel;
     $("#modalTitle").textContent = p.name;
@@ -328,12 +311,12 @@ function renderProducts(filter = "todos") {
     e.preventDefault(); openWhats("Salve, NORVEGICUS! Vim pelo site.");
   });
 
-  /* ---------- Tema (destaque Magenta <-> Roxo) ---------- */
+  /* ---------- Tema (destaque Vermelho <-> Creme) ---------- */
   const root = document.documentElement, label = $("#themeLabel");
   $("#themeToggleBtn").addEventListener("click", () => {
     const xerox = root.dataset.theme === "xerox";
-    if (xerox) { delete root.dataset.theme; label.textContent = "MAGENTA"; }
-    else { root.dataset.theme = "xerox"; label.textContent = "ROXO"; }
+    if (xerox) { delete root.dataset.theme; label.textContent = "VERMELHO"; }
+    else { root.dataset.theme = "xerox"; label.textContent = "CREME"; }
   });
 
   /* ---------- Menu mobile ---------- */
@@ -361,11 +344,20 @@ function renderProducts(filter = "todos") {
   }));
   $("#contactWhatsApp").addEventListener("click", () => openWhats("Salve, NORVEGICUS! Vim pelo site."));
 
+  /* ---------- Intervenções ao rolar (parallax leve, desligado com movimento reduzido) ---------- */
+  if (!reduceMotion) {
+    let tick = false;
+    addEventListener("scroll", () => {
+      if (tick) return; tick = true;
+      requestAnimationFrame(() => { root.style.setProperty("--sy", scrollY); tick = false; });
+    }, { passive: true });
+  }
+
   /* ---------- Cabeçalho ao rolar + revelação ---------- */
   const header = $("#header");
   addEventListener("scroll", () => header.classList.toggle("scrolled", scrollY > 20), { passive: true });
 
-  const els = document.querySelectorAll(".reveal, .collage");
+  const els = document.querySelectorAll(".reveal, .collage, .spray, .slap, .write");
   if (reduceMotion || !("IntersectionObserver" in window)) els.forEach((el) => el.classList.add("in"));
   else {
     const io = new IntersectionObserver((entries) => entries.forEach((en) => {
@@ -452,7 +444,7 @@ function renderProducts(filter = "todos") {
     $("#cartList").innerHTML = ls.map(({ it, p, unit, sub }) => {
       const k = keyOf(it.id, it.size);
       return `<li class="cart-item" data-key="${k}">
-        <div class="thumb">${p.svg}</div>
+        <div class="thumb">${artwork(p)}</div>
         <div class="ci-main">
           <h3>${p.name}</h3>
           ${it.size !== DEFAULT_SIZE ? `<p class="ci-size">${it.size}</p>` : ""}
