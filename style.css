@@ -321,3 +321,79 @@ h1{font-family:var(--display);font-weight:400;line-height:.82;text-transform:upp
  .js .reveal{opacity:1;transform:rotate(var(--r,0deg))}
  .js .wipe,.js .pc-photo.wipe{clip-path:none}
 }
+
+/* Corrigir sobreposição do cabeçalho */
+.site-header {
+  isolation: isolate;
+}
+
+.bar {
+  position: relative;
+  z-index: 2;
+}
+
+.site-header::after {
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Menu de categorias */
+.dd {
+  position: relative;
+  z-index: 5;
+}
+
+.dd-m {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: -12px;
+  overflow: visible;
+}
+
+/* Evitar que o menu fique atrás da linha triangular */
+.nav {
+  position: relative;
+  z-index: 2;
+  overflow: visible;
+}
+
+/* Caixa flutuante: esconder quando inativa */
+.toast {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.toast.show {
+  visibility: visible;
+}
+
+/* Garantir que elementos ocultos não apareçam */
+[hidden] {
+  display: none !important;
+}
+
+/* Ajustes para celulares */
+@media (max-width: 900px) {
+  .nav {
+    z-index: 100;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .dd {
+    width: 100%;
+  }
+
+  .dd-m {
+    position: static;
+    width: 100%;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .site-header::after {
+    pointer-events: none;
+  }
+}
+
