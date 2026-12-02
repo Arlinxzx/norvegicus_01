@@ -544,4 +544,3 @@
   renderCart();
   renderProducts();
 })();
-
