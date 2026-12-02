@@ -12,7 +12,7 @@
   const products = [
   {
     id: "NVG-01",
-    name: "Me come Rici",
+    name: "Teste",
     category: "pescoco",
     categoryLabel: "Pescoço",
     price: 68.00,
